@@ -1,289 +1,158 @@
--- TODO:
--- arrumar menu no pause
--- colocar sistema de score
--- colocar graficaos novos
-local shotgun = {}
-local mouse = {}
-local patos = {}
-local BoundingBox = require("BoundingBox")
-local pontos = 0
-local patoVelocidade = 0
-local hit = 0
-local round = 0
-local tempoUltimoTiro = 0.5
-local movendo = 1
-local estado = 1
-local highScore = 0
-local acertados = 0
-local pause = false
+local Duck        = require("logic.Duck")
+local Shotgun     = require("logic.Shotgun")
+local BoundingBox = require("engine.BoundingBox")
+local Timer       = require("engine.timer")
+local ducks
+local screenWidth
+local screenHeight
+local score       = 0
+local highscore   = 0
+local round
+local hit
+local spawned
+local state
+local titulo      = "Temporada de pato"
+local pause       = false
 function love.load()
-    shotgun.sprite = love.graphics.newImage("assets/shotgun1.png")
-    shotgun.rotation = 0
-    shotgun.x = love.graphics.getWidth() / 2
-    shotgun.y = love.graphics.getHeight()
-    shotgun.balas = 3
-    patos = {}
-    patoVelocidade = 100
-    pontos = 0
-    hit = 0
-    round = 0
-    tempoUltimoTiro = 0.5
-    mouse.timer = 0.5
-    estado = 3
-    acertados = 0
-    pause = false
-    love.window.setTitle("Temporada de pato")
+    ducks = {}
+    Shotgun.load()
+    Timer.load()
+    screenWidth  = love.graphics.getWidth()
+    screenHeight = love.graphics.getHeight()
+    score        = 0
+    round        = 1
+    hit          = 0
+    spawned      = 0
+    titulo       = "Temporada de pato"
+    state        = "menu"
+    love.window.setTitle(titulo)
 end
 
 function love.update(dt)
-    if estado == 1 then
+    if state == "playing" then
         if not pause then
-            mouse.x, mouse.y = love.mouse.getPosition()
-            if mouse.timer > tempoUltimoTiro then
-                shotgun.rotation = math.atan2((mouse.y - shotgun.y), (mouse.x - shotgun.x))
-            end
-            for index, pato in ipairs(patos) do
-                if pato.alive then
-                    if pato.timer < 5 then
-                        if math.abs(pato.x - pato.novoX) < 5 then
-                            pato.novoX = math.random(0, love.graphics.getWidth())
-                        elseif math.abs(pato.y - pato.novoY) < 5 then
-                            pato.novoY = math.random(0, love.graphics.getHeight() / 2)
-                        else
-                            if pato.x < pato.novoX then
-                                pato.x = pato.x + ((patoVelocidade * movendo) * (pato.tipo / 2)) * dt
-                            end
-                            if pato.x > pato.novoX then
-                                pato.x = pato.x - ((patoVelocidade * movendo) * (pato.tipo / 2)) * dt
-                            end
-                            if pato.y < pato.novoY then
-                                pato.y = pato.y + ((patoVelocidade * movendo) * (pato.tipo / 2)) * dt
-                            end
-                            if pato.y > pato.novoY then
-                                pato.y = pato.y - ((patoVelocidade * movendo) * (pato.tipo / 2)) * dt
-                            end
-                        end
+            for index, duck in ipairs(ducks) do
+                duck:update(dt)
+                if duck.escapingDir == 2 then
+                    if duck.x + duck.width < 0 then
+                        table.remove(ducks, index)
                     end
-                    pato.timer = pato.timer + dt
-                    if pato.timer > 5 then
-                        local direcaoRanX = math.random(1, 2)
-                        if direcaoRanX == 1 then
-                            pato.novoX = math.random(love.graphics.getWidth(), 100)
-                        else
-                            pato.novoX = math.random(0, -100)
-                        end
-                        pato.novoY = math.random(0, -100)
-                        pato.timer = 0
+                else
+                    if duck.x > screenWidth then
+                        table.remove(ducks, index)
                     end
                 end
-                if pato.x + pato.width < 0 or pato.y + pato.height < 0 then
-                    table.remove(patos, index)
+                if duck.y + duck.height < 0 then
+                    table.remove(ducks, index)
                 end
             end
-            if #patos == 0 then
-                for i = 1, 2 do
-                    table.insert(patos,
-                        {
-                            x = math.random(0, love.graphics.getWidth()),
-                            y = love.graphics.getHeight() / 2,
-                            height = 50,
-                            width = 50,
-                            alive = true,
-                            novoX = math.random(0, love.graphics.getWidth()),
-                            novoY = math.random(0, love.graphics.getHeight() / 2),
-                            tipo = math.random(1, 3),
-                            timer = 0
-                        })
-                    hit = hit + 1
+            Shotgun.update(dt)
+            if score > highscore then
+                highscore = score
+            end
+            if #ducks == 0 then
+                for i = 1, 2, 1 do
+                    table.insert(ducks, Duck.new(math.random(0, screenWidth - 50), screenHeight / 2, round))
+                    spawned = spawned + 1
                 end
-                if hit == 10 then -- novo round
-                    if acertados == 0 then
-                        estado = 0
-                    end
-                    patoVelocidade = patoVelocidade * 1.05
-                    hit = 0
-                    round = round + 1
-                    mouse.timer = tempoUltimoTiro
+                Shotgun.bullets = 3
+            end
+
+            if #ducks > 0 and Shotgun.bullets == 0 then
+                state = "gameover"
+            end
+
+            if spawned == 10 then
+                if hit == 0 then
+                    state = "gameover"
                 end
-                shotgun.balas = 3
+                spawned = 0
+                round = round + 1
+                hit = 0
             end
-            if #patos >= 0 and shotgun.balas == 0 then
-                estado = 0
-            end
-            mouse.timer = mouse.timer + dt
-            if mouse.timer < tempoUltimoTiro then
-                movendo = 0
-            else
-                movendo = 1
-            end
-            if pontos > highScore then
-                highScore = pontos
-            end
+
+            Timer.update(dt)
         end
     end
 end
 
 function love.draw()
-    -- jogo está normal
-    if estado == 1 then
-        love.graphics.setBackgroundColor(0, 0.6, 1)
-        love.graphics.draw(shotgun.sprite, shotgun.x, shotgun.y, shotgun.rotation, 1, 1, shotgun.sprite:getWidth() - 200,
-            shotgun.sprite:getHeight() / 2)
-        love.graphics.print("Pontos: " .. pontos, 10, 10)
-        love.graphics.print("hit: " .. hit, 10, 20)
-        love.graphics.print("velocidade de pato: " .. patoVelocidade, 10, 30)
-        love.graphics.print("Round: " .. round, 10, 40)
-        -- desenhando patos
-        for index, value in ipairs(patos) do
-            if value.tipo == 1 then
-                love.graphics.setColor(1, 1, 1)
-                love.graphics.rectangle("fill", value.x, value.y, value.height, value.width)
-            elseif value.tipo == 2 then
-                if mouse.timer < tempoUltimoTiro then
-                    love.graphics.setColor(1, 1, 1)
-                else
-                    love.graphics.setColor(1, 0.80, 0)
-                end
-                love.graphics.rectangle("fill", value.x, value.y, value.height, value.width)
-            else
-                if mouse.timer < tempoUltimoTiro then
-                    love.graphics.setColor(1, 1, 1)
-                else
-                    love.graphics.setColor(1, 0, 0.80)
-                end
-                love.graphics.rectangle("fill", value.x, value.y, value.height, value.width)
-            end
-            love.graphics.setColor(1, 1, 1)
+    if state == "playing" then
+        love.graphics.setBackgroundColor(0, 0.643137255, 0.901960784)
+        for index, duck in ipairs(ducks) do
+            duck:draw()
         end
-        -- desenhando balas
-        for i = 1, shotgun.balas do
-            if i == 1 then
-                love.graphics.rectangle("fill", 20, love.graphics.getHeight() - 60, 30, 50, 10, 30)
-            else
-                love.graphics.rectangle("fill", 20 * i, love.graphics.getHeight() - 60, 30, 50, 10, 30)
-            end
+        Shotgun.draw()
+
+        -- timer
+        if Timer.shooting then
+            love.graphics.setBackgroundColor(0, 0, 0)
         end
-        if mouse.timer < tempoUltimoTiro then
-            love.graphics.setBackgroundColor(0, 0, 0, 0)
-        end
+
+        -- ui
+        love.graphics.print("Quantidade de patos: " .. #ducks, 0, 0)
+        love.graphics.print("score: " .. score, 0, 10)
+        love.graphics.print("highScore: " .. highscore, 0, 20)
+        love.graphics.print("R: " .. round, 0, 30)
+        love.graphics.print("hit: " .. hit, 0, 40)
+        love.graphics.print("timer shot: " .. Timer.shotTimer, 0, 50)
         if pause then
-            -- odeio menus
-            love.graphics.setColor(1, 1, 1)
-            local pause = "PAUSE"
-            local tamanho = 5
-            local menuWidth = 300
-            local menuHeight = 400
-            local botaoWidth = menuWidth - 100
-            local botaoHeight = 10
-            -- area
-            love.graphics.setColor(0, 0, 0)
-            love.graphics.rectangle("fill", love.graphics.getWidth() / 2 - (menuWidth / 2),
-                love.graphics.getHeight() / 2 - (menuHeight / 2), menuWidth, menuHeight)
-            -- pause texto
-            love.graphics.setColor(1, 1, 1)
-            love.graphics.print(pause, love.graphics.getWidth() / 2, (love.graphics.getHeight() / 2) - menuHeight/2, 0,
-                tamanho, tamanho, love.graphics.getFont():getWidth(pause) / 2, love.graphics.getFont():getHeight(pause) /
-                2)
-            -- botões
-            for i=1,3 do
-                love.graphics.rectangle("fill", botaoWidth+menuWidth/2, menuHeight, botaoWidth, botaoHeight)
-            end
+            love.graphics.print("PAUSE", screenWidth/2, screenHeight/2, 0, 3, 3, love.graphics.getFont():getWidth("PAUSE")/2, love.graphics.getFont():getHeight("PAUSE")/2)
         end
-    elseif estado == 0 then
-        local gameover = "GAME OVER"
+    elseif state == "gameover" then
+        local gameover = "Game Over"
+        local gameoverY = screenHeight / 2
+        local gameoverS = 3
         love.graphics.setBackgroundColor(1, 0, 0)
-        love.graphics.print(gameover, love.graphics.getWidth() / 2, love.graphics.getHeight() / 2, 0, 3, 3,
-            love.graphics.getFont():getWidth(gameover) / 2)
-        love.graphics.print("HighScore: " .. highScore, 10, 10, 0, 2)
-        love.graphics.rectangle("fill", love.graphics.getWidth() / 2 - (150 / 2), love.graphics.getHeight() / 2 + 50, 150,
-            60)
-    elseif estado == 3 then
-        love.graphics.setBackgroundColor(0, 0.6, 1)
-        local titulo = "Temporada de pato"
-        love.graphics.print(titulo, love.graphics.getWidth() / 2, love.graphics.getHeight() - 400, 0, 3, 3,
-            love.graphics.getFont():getWidth(titulo) / 2)
-        love.graphics.print("Aperte qualquer botão do mouse para começar", love.graphics.getWidth() / 2,
-            love.graphics.getHeight() - 100, 0, 2, 2,
-            love.graphics.getFont():getWidth("Aperte qualquer botão do mouse para começar") / 2)
+        love.graphics.print(gameover, screenWidth / 2, screenHeight / 2, 0, gameoverS, gameoverS,
+            love.graphics.getFont():getWidth(gameover) / 2, love.graphics.getFont():getHeight(gameover) / 2)
+        love.graphics.print("Aperte qualquer botão do mouse para voltar para o jogo", screenWidth / 2, gameoverY + 40, 0,
+            2, 2, love.graphics.getFont():getWidth("Aperte qualquer botão do mouse para voltar para o jogo") / 2,
+            love.graphics.getFont():getHeight("Aperte qualquer botão do mouse para voltar para o jogo") / 2)
+        love.graphics.print("HighScore: " .. highscore, 10, 10, 0, 2, 2)
+    elseif state == "menu" then
+        love.graphics.setBackgroundColor(0, 0.643137255, 0.901960784)
+        love.graphics.print(titulo, screenWidth / 2, screenHeight / 2 - 100, 0, 3, 3,
+            love.graphics.getFont():getWidth(titulo) / 2, love.graphics.getFont():getHeight(titulo) / 2)
+        love.graphics.print("Aperte qualquer do mouse para começar", screenWidth / 2, screenHeight / 2 + 50, 0, 2, 2,
+            love.graphics.getFont():getWidth("Aperte qualquer do mouse para começar") / 2,
+            love.graphics.getFont():getHeight("Aperte qualquer do mouse para começar") / 2)
     end
 end
 
--- teclas de debug
-function love.keypressed(key, scancode, isrepeat)
-    if estado == 1 then
-        if key == "p" then
-            table.insert(patos,
-                {
-                    x = math.random(0, love.graphics.getWidth()),
-                    y = love.graphics.getHeight() / 2,
-                    height = 50,
-                    width = 50,
-                    alive = true,
-                    novoX = math.random(0, love.graphics.getWidth()),
-                    novoY = math.random(0, love.graphics.getHeight() / 2),
-                    tipo = math.random(1, math.random(1, 3))
-                })
-        end
-        if key == "b" then
-            shotgun.balas = shotgun.balas + 1
-        end
-        if key == "n" then
-            shotgun.balas = shotgun.balas - 1
-        end
-        if key == "r" then
-            love.load()
-        end
-        if key == "1" then
-            estado = 1
-        end
-        if key == "3" then
-            estado = 3
-        end
-        if key == "0" then
-            estado = 0
-        end
-        if key == "space" then
-            if pause then
-                pause = false
-            else
+function love.keypressed(key)
+    if state == "playing" then
+        if key == "p" or key == "escape" then
+            if not pause then
                 pause = true
+            else
+                pause = false
             end
         end
-    elseif estado == 3 then
-        if key == "space" then
-            estado = 1
-        end
-    end
-    if key == "g" then
-        love.window.setFullscreen(true)
     end
 end
 
-function love.mousepressed(x, y, button, istouch, presses)
-    if estado == 1 then
+function love.mousepressed(x, y, button)
+    if state == "playing" then
         if not pause then
-            if mouse.timer < tempoUltimoTiro then
-
-            else
-                for index, value in ipairs(patos) do
-                    if BoundingBox.collision(value.x, value.y, value.width, value.height, x, y, 15, 15) and shotgun.balas > 0 then
-                        table.remove(patos, index)
-                        pontos = pontos + (500 * value.tipo)
-                        acertados = acertados + 1
+            if not Timer.shooting then
+                if button == 1 and Shotgun.bullets > 0 then
+                    for index, duck in ipairs(ducks) do
+                        if BoundingBox.collision(duck.x, duck.y, duck.width, duck.height, x, y, 10, 10) then
+                            table.remove(ducks, index)
+                            score = score + duck.points
+                            hit = hit + 1
+                        end
                     end
+                    Shotgun.bullets = Shotgun.bullets - 1
+                    Timer.shotTimer = 0
                 end
-                if shotgun.balas > 0 then
-                    shotgun.balas = shotgun.balas - 1
-                end
-                mouse.timer = 0
             end
         end
-    elseif estado == 0 then
-        if BoundingBox.collision(love.graphics.getWidth() / 2 - (150 / 2), love.graphics.getHeight() / 2 + 50, 150, 60, x, y, 10, 10) then
-            love.load()
-            estado = 1
-        end
-    elseif estado == 3 then
-        estado = 1
+    elseif state == "gameover" then
+        love.load()
+        state = "playing"
+    elseif state == "menu" then
+        state = "playing"
     end
 end
