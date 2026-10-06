@@ -1,0 +1,27 @@
+function love.update(dt)
+    mouse.x, mouse.y = love.mouse.getPosition()
+    shotgun.rotation = math.atan2((mouse.y - shotgun.y), (mouse.x - shotgun.x))
+    for _, pato in ipairs(patos) do
+    if pato.alive then
+
+        local dx = pato.novoX - pato.x
+        local dy = pato.novoY - pato.y
+
+        local distancia = math.sqrt(dx * dx + dy * dy)
+
+        if distancia < 5 then
+            -- Chegou ao destino
+            pato.novoX = math.random(50, love.graphics.getWidth() - 50)
+            pato.novoY = math.random(50, love.graphics.getHeight() / 2)
+
+        else
+            -- Direção até o destino
+            local dirX = dx / distancia
+            local dirY = dy / distancia
+
+            -- Movimento
+            pato.x = pato.x + dirX * patoVelocidade * dt
+            pato.y = pato.y + dirY * patoVelocidade * dt
+        end
+    end
+end
