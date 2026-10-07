@@ -1,3 +1,7 @@
+-- TODO:
+-- add fullscreen mode
+-- add a pause menu
+-- add a saving system
 local Duck        = require("logic.Duck")
 local Shotgun     = require("logic.Shotgun")
 local BoundingBox = require("engine.BoundingBox")
