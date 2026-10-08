@@ -16,7 +16,7 @@ function love.draw()
 end
 
 function love.keypressed(key, scancode, isrepeat)
-    G.keypressed(key)
+    G.keypressed(key, scancode, isrepeat)
 end
 
 function love.mousepressed(x, y, button, istouch, presses)
