@@ -1,7 +1,7 @@
 -- TODO:
--- add fullscreen mode
+-- add fix the resize screen kills
 -- add a pause menu
--- add a saving system https://love2d.org/forums/viewtopic.php?t=93323&start=20
+-- add a highScore system where the user can submit their 3 letters nickname
 local G = require("game")
 function love.load()
     G.load()
