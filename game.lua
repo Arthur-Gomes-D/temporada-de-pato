@@ -142,6 +142,7 @@ function G.mousepressed(x, y, button, istouch, presses)
                     Shotgun.bullets = Shotgun.bullets - 1
                     Timer.shotTimer = 0
                 end
+            Shotgun.mousepressed(x, y, button, istouch, presses)
             end
         end
     elseif G.state == "gameover" then
