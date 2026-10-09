@@ -9,12 +9,12 @@ function G.load()
     G.ducks = {}
     Shotgun.load()
     Timer.load()
-    G.score   = 0
-    G.round   = 1
-    G.hit     = 0
-    G.spawned = 0
-    G.state   = "menu"
-    G.pause   = false
+    G.score     = 0
+    G.round     = 1
+    G.hit       = 0
+    G.spawned   = 0
+    G.state     = "menu"
+    G.pause     = false
     G.highscore = tonumber(love.filesystem.read("save.txt"), 10)
     config.load()
 end
@@ -90,7 +90,15 @@ function G.draw()
         love.graphics.print("hit: " .. G.hit, 0, 40)
         love.graphics.print("timer shot: " .. Timer.shotTimer, 0, 50)
         if G.pause then
-            love.graphics.print("PAUSE", config.screenWidth / 2, config.screenHeight / 2, 0, 3, 3,
+
+            local menuWidth = 400
+            local menuHeight = 300
+
+            love.graphics.setColor(0, 0, 0)
+            love.graphics.rectangle("fill", (config.screenWidth / 2) - (menuHeight / 2), (config.screenHeight / 2) - (menuWidth / 2),
+                menuHeight, menuWidth)
+            love.graphics.setColor(1, 1, 1)
+            love.graphics.print("PAUSE", config.screenWidth / 2, (config.screenHeight/2)-menuHeight/2, 0, 3, 3,
                 love.graphics.getFont():getWidth("PAUSE") / 2, love.graphics.getFont():getHeight("PAUSE") / 2)
         end
     elseif G.state == "gameover" then
@@ -144,7 +152,7 @@ function G.mousepressed(x, y, button, istouch, presses)
                     Shotgun.bullets = Shotgun.bullets - 1
                     Timer.shotTimer = 0
                 end
-            Shotgun.mousepressed(x, y, button, istouch, presses)
+                Shotgun.mousepressed(x, y, button, istouch, presses)
             end
         end
     elseif G.state == "gameover" then
