@@ -64,6 +64,7 @@ function G.update(dt)
             Timer.update(dt)
         end
     end
+    config.reloadScreenSize()
 end
 
 function G.draw()
@@ -121,20 +122,6 @@ function G.keypressed(key, scancode, isrepeat)
                 G.pause = true
             else
                 G.pause = false
-            end
-        end
-        if key == "g" then
-            local fullscreen, fstype = love.window.getFullscreen()
-            if not fullscreen then
-                love.window.setFullscreen(true)
-                config.reloadScreenSize()
-                Shotgun.x = config.screenWidth / 2
-                Shotgun.y = config.screenHeight
-            else
-                love.window.setFullscreen(false)
-                config.reloadScreenSize()
-                Shotgun.x = config.screenWidth / 2
-                Shotgun.y = config.screenHeight
             end
         end
     end
