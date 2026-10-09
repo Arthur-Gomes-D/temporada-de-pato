@@ -3,21 +3,19 @@ local Duck        = require("logic.Duck")
 local Shotgun     = require("logic.Shotgun")
 local BoundingBox = require("engine.BoundingBox")
 local Timer       = require("engine.timer")
+local config      = require("config")
 G.highscore       = 0
 function G.load()
     G.ducks = {}
     Shotgun.load()
     Timer.load()
-    G.screenWidth  = love.graphics.getWidth()
-    G.screenHeight = love.graphics.getHeight()
-    G.score        = 0
-    G.round        = 1
-    G.hit          = 0
-    G.spawned      = 0
-    G.titulo       = "Temporada de pato"
-    G.state        = "menu"
-    G.pause        = false
-    love.window.setTitle(G.titulo)
+    G.score   = 0
+    G.round   = 1
+    G.hit     = 0
+    G.spawned = 0
+    G.state   = "menu"
+    G.pause   = false
+    config.load()
 end
 
 function G.update(dt)
@@ -30,7 +28,7 @@ function G.update(dt)
                         table.remove(G.ducks, index)
                     end
                 else
-                    if duck.x > G.screenWidth then
+                    if duck.x > config.screenWidth then
                         table.remove(G.ducks, index)
                     end
                 end
@@ -44,7 +42,8 @@ function G.update(dt)
             end
             if #G.ducks == 0 then
                 for i = 1, 2, 1 do
-                    table.insert(G.ducks, Duck.new(math.random(0, G.screenWidth - 50), G.screenHeight / 2, G.round))
+                    table.insert(G.ducks,
+                        Duck.new(math.random(0, config.screenWidth - 50), config.screenHeight / 2, G.round))
                     G.spawned = G.spawned + 1
                 end
                 Shotgun.bullets = 3
@@ -88,26 +87,28 @@ function G.draw()
         love.graphics.print("hit: " .. G.hit, 0, 40)
         love.graphics.print("timer shot: " .. Timer.shotTimer, 0, 50)
         if G.pause then
-            love.graphics.print("PAUSE", G.screenWidth / 2, G.screenHeight / 2, 0, 3, 3,
+            love.graphics.print("PAUSE", config.screenWidth / 2, config.screenHeight / 2, 0, 3, 3,
                 love.graphics.getFont():getWidth("PAUSE") / 2, love.graphics.getFont():getHeight("PAUSE") / 2)
         end
     elseif G.state == "gameover" then
         local gameover = "Game Over"
-        local gameoverY = G.screenHeight / 2
+        local gameoverY = config.screenHeight / 2
         local gameoverS = 3
         love.graphics.setBackgroundColor(1, 0, 0)
-        love.graphics.print(gameover, G.screenWidth / 2, G.screenHeight / 2, 0, gameoverS, gameoverS,
+        love.graphics.print(gameover, config.screenWidth / 2, config.screenHeight / 2, 0, gameoverS, gameoverS,
             love.graphics.getFont():getWidth(gameover) / 2, love.graphics.getFont():getHeight(gameover) / 2)
-        love.graphics.print("Aperte qualquer botão do mouse para voltar para o jogo", G.screenWidth / 2, gameoverY + 40,
+        love.graphics.print("Aperte qualquer botão do mouse para voltar para o jogo", config.screenWidth / 2,
+            gameoverY + 40,
             0,
             2, 2, love.graphics.getFont():getWidth("Aperte qualquer botão do mouse para voltar para o jogo") / 2,
             love.graphics.getFont():getHeight("Aperte qualquer botão do mouse para voltar para o jogo") / 2)
         love.graphics.print("HighScore: " .. G.highscore, 10, 10, 0, 2, 2)
     elseif G.state == "menu" then
         love.graphics.setBackgroundColor(0, 0.643137255, 0.901960784)
-        love.graphics.print(G.titulo, G.screenWidth / 2, G.screenHeight / 2 - 100, 0, 3, 3,
-            love.graphics.getFont():getWidth(G.titulo) / 2, love.graphics.getFont():getHeight(G.titulo) / 2)
-        love.graphics.print("Aperte qualquer do mouse para começar", G.screenWidth / 2, G.screenHeight / 2 + 50, 0, 2, 2,
+        love.graphics.print(config.title, config.screenWidth / 2, config.screenHeight / 2 - 100, 0, 3, 3,
+            love.graphics.getFont():getWidth(config.title) / 2, love.graphics.getFont():getHeight(config.title) / 2)
+        love.graphics.print("Aperte qualquer do mouse para começar", config.screenWidth / 2, config.screenHeight / 2 + 50,
+            0, 2, 2,
             love.graphics.getFont():getWidth("Aperte qualquer do mouse para começar") / 2,
             love.graphics.getFont():getHeight("Aperte qualquer do mouse para começar") / 2)
     end
@@ -126,10 +127,14 @@ function G.keypressed(key, scancode, isrepeat)
             local fullscreen, fstype = love.window.getFullscreen()
             if not fullscreen then
                 love.window.setFullscreen(true)
-                G.reloadScreen()
+                config.reloadScreenSize()
+                Shotgun.x = config.screenWidth / 2
+                Shotgun.y = config.screenHeight
             else
                 love.window.setFullscreen(false)
-                G.reloadScreen()
+                config.reloadScreenSize()
+                Shotgun.x = config.screenWidth / 2
+                Shotgun.y = config.screenHeight
             end
         end
     end
@@ -158,13 +163,6 @@ function G.mousepressed(x, y, button, istouch, presses)
     elseif G.state == "menu" then
         G.state = "playing"
     end
-end
-
-function G.reloadScreen()
-    G.screenWidth  = love.graphics.getWidth()
-    G.screenHeight = love.graphics.getHeight()
-    Duck.reloadScreen()
-    Shotgun.reloadScreen()
 end
 
 return G

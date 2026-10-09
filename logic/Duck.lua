@@ -1,9 +1,7 @@
 local Timer = require("engine.timer")
+local config = require("config")
 local Duck = {}
 Duck.__index = Duck
-
-local screenWidth = love.graphics.getWidth()
-local screenHeight = love.graphics.getHeight()
 
 function Duck.new(x, y, mult)
     local self = setmetatable({}, Duck)
@@ -13,8 +11,8 @@ function Duck.new(x, y, mult)
     self.height = 50
     self.width = 50
     self.alive = true
-    self.newX = math.random(0, screenWidth - self.width)
-    self.newY = math.random(0, screenHeight / 2)
+    self.newX = math.random(0, config.screenWidth - self.width)
+    self.newY = math.random(0, config.screenHeight / 2)
     self.type = math.random(1, 3)
     self.timer = 0
     self.speed = 100 + (0.5 * mult)
@@ -29,9 +27,9 @@ function Duck:update(dt)
         if self.alive then
             if self.timer < 5 then
                 if math.abs(self.x - self.newX) < 5 then
-                    self.newX = math.random(0, screenWidth - self.width)
+                    self.newX = math.random(0, config.screenWidth - self.width)
                 elseif math.abs(self.y - self.newY) < 5 then
-                    self.newY = math.random(0, screenHeight / 2)
+                    self.newY = math.random(0, config.screenHeight / 2)
                 else
                     if self.x < self.newX then
                         self.x = self.x + self.speed * (self.type / 2) * dt
@@ -50,7 +48,7 @@ function Duck:update(dt)
                 local dirRanX = math.random(1, 2)
                 self.escapingDir = dirRanX
                 if dirRanX == 1 then
-                    self.newX = math.random(screenWidth, screenWidth + 100)
+                    self.newX = math.random(config.screenWidth, config.screenWidth + 100)
                 else
                     self.newX = math.random(0, -100)
                 end
@@ -77,11 +75,6 @@ function Duck:draw()
     end
     love.graphics.rectangle("fill", self.x, self.y, self.height, self.width)
     love.graphics.setColor(1, 1, 1)
-end
-
-function Duck.reloadScreen()
-    screenWidth = love.graphics.getWidth()
-    screenHeight = love.graphics.getHeight()
 end
 
 return Duck
