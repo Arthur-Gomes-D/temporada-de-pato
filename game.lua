@@ -15,6 +15,7 @@ function G.load()
     G.spawned = 0
     G.state   = "menu"
     G.pause   = false
+    G.highscore = tonumber(love.filesystem.read("save.txt"), 10)
     config.load()
 end
 
@@ -39,6 +40,7 @@ function G.update(dt)
             Shotgun.update(dt)
             if G.score > G.highscore then
                 G.highscore = G.score
+                love.filesystem.write("save.txt", G.highscore)
             end
             if #G.ducks == 0 then
                 for i = 1, 2, 1 do
