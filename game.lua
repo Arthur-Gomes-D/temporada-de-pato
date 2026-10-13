@@ -46,7 +46,7 @@ function G.update(dt)
                 if duck.y + duck.height < 0 then
                     table.remove(G.ducks, index)
                 end
-                if duck.y > config.screenHeight/2 then
+                if duck.y > config.screenHeight / 2 then
                     table.remove(G.ducks, index)
                 end
             end
@@ -75,6 +75,7 @@ function G.update(dt)
                 G.spawned = 0
                 G.round = G.round + 1
                 G.hit = 0
+                Timer.RoundTitleTimer = 0
             end
             Timer.update(dt)
         end
@@ -85,34 +86,40 @@ end
 function G.draw()
     if G.state == "playing" then
         love.graphics.setBackgroundColor(0, 0.643137255, 0.901960784)
-        for index, duck in ipairs(G.ducks) do
-            duck:draw()
-        end
-        Shotgun.draw()
+        if not Timer.InRoundTitle then
+            for index, duck in ipairs(G.ducks) do
+                duck:draw()
+            end
+            Shotgun.draw()
 
-        -- timer
-        if Timer.shooting then
-            love.graphics.setBackgroundColor(0, 0, 0)
-        end
+            -- timer
+            if Timer.shooting then
+                love.graphics.setBackgroundColor(0, 0, 0)
+            end
 
-        -- ui
-        love.graphics.print("Quantidade de patos: " .. #G.ducks, 0, 0)
-        love.graphics.print("score: " .. G.score, 0, 10)
-        love.graphics.print("highScore: " .. G.highscore, 0, 20)
-        love.graphics.print("R: " .. G.round, 0, 30)
-        love.graphics.print("hit: " .. G.hit, 0, 40)
-        love.graphics.print("timer shot: " .. Timer.shotTimer, 0, 50)
-        if G.pause then
+            -- ui
+            love.graphics.print("Quantidade de patos: " .. #G.ducks, 0, 0)
+            love.graphics.print("score: " .. G.score, 0, 10)
+            love.graphics.print("highScore: " .. G.highscore, 0, 20)
+            love.graphics.print("R: " .. G.round, 0, 30)
+            love.graphics.print("hit: " .. G.hit, 0, 40)
+            love.graphics.print("timer shot: " .. Timer.shotTimer, 0, 50)
+            if G.pause then
+                local menuWidth = 400
+                local menuHeight = 300
 
-            local menuWidth = 400
-            local menuHeight = 300
-
-            love.graphics.setColor(0, 0, 0)
-            love.graphics.rectangle("fill", (config.screenWidth / 2) - (menuHeight / 2), (config.screenHeight / 2) - (menuWidth / 2),
-                menuHeight, menuWidth)
-            love.graphics.setColor(1, 1, 1)
-            love.graphics.print("PAUSE", config.screenWidth / 2, (config.screenHeight/2)-menuHeight/2, 0, 3, 3,
-                love.graphics.getFont():getWidth("PAUSE") / 2, love.graphics.getFont():getHeight("PAUSE") / 2)
+                love.graphics.setColor(0, 0, 0)
+                love.graphics.rectangle("fill", (config.screenWidth / 2) - (menuHeight / 2),
+                    (config.screenHeight / 2) - (menuWidth / 2),
+                    menuHeight, menuWidth)
+                love.graphics.setColor(1, 1, 1)
+                love.graphics.print("PAUSE", config.screenWidth / 2, (config.screenHeight / 2) - menuHeight / 2, 0, 3, 3,
+                    love.graphics.getFont():getWidth("PAUSE") / 2, love.graphics.getFont():getHeight("PAUSE") / 2)
+            end
+        else
+            local roundText = "Round: " .. G.round
+            love.graphics.print(roundText, config.screenWidth / 2, config.screenHeight / 2, 0, 2, 2,
+                love.graphics.getFont():getWidth(roundText) / 2, love.graphics.getFont():getHeight(roundText) / 2)
         end
     elseif G.state == "gameover" then
         local gameover = "Game Over"
@@ -157,11 +164,11 @@ function G.mousepressed(x, y, button, istouch, presses)
                 if button == 1 and Shotgun.bullets > 0 then
                     for index, duck in ipairs(G.ducks) do
                         if duck.alive then
-                        if BoundingBox.collision(duck.x, duck.y, duck.width, duck.height, x, y, 10, 10) then
-                            duck.alive = false
-                            G.score = G.score + duck.points
-                            G.hit = G.hit + 1
-                        end
+                            if BoundingBox.collision(duck.x, duck.y, duck.width, duck.height, x, y, 10, 10) then
+                                duck.alive = false
+                                G.score = G.score + duck.points
+                                G.hit = G.hit + 1
+                            end
                         end
                     end
                     Shotgun.bullets = Shotgun.bullets - 1
