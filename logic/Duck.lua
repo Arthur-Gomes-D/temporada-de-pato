@@ -56,6 +56,8 @@ function Duck:update(dt)
                 self.timer = 0
             end
             self.timer = self.timer + dt
+        else
+            self.y = self.y + 400 * dt
         end
     end
 end
