@@ -36,6 +36,9 @@ function G.update(dt)
                 if duck.y + duck.height < 0 then
                     table.remove(G.ducks, index)
                 end
+                if duck.y > config.screenHeight/2 then
+                    table.remove(G.ducks, index)
+                end
             end
             Shotgun.update(dt)
             if G.score > G.highscore then
@@ -143,10 +146,12 @@ function G.mousepressed(x, y, button, istouch, presses)
             if not Timer.shooting then
                 if button == 1 and Shotgun.bullets > 0 then
                     for index, duck in ipairs(G.ducks) do
+                        if duck.alive then
                         if BoundingBox.collision(duck.x, duck.y, duck.width, duck.height, x, y, 10, 10) then
-                            table.remove(G.ducks, index)
+                            duck.alive = false
                             G.score = G.score + duck.points
                             G.hit = G.hit + 1
+                        end 
                         end
                     end
                     Shotgun.bullets = Shotgun.bullets - 1
