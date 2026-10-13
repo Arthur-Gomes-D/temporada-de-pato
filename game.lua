@@ -19,6 +19,16 @@ function G.load()
     config.load()
 end
 
+function G.getDuckAliveCount()
+    local AliveCount = 0
+    for key, duck in pairs(G.ducks) do
+        if duck.alive then
+            AliveCount = AliveCount + 1
+        end
+    end
+    return AliveCount
+end
+
 function G.update(dt)
     if G.state == "playing" then
         if not G.pause then
@@ -54,7 +64,7 @@ function G.update(dt)
                 Shotgun.bullets = 3
             end
 
-            if #G.ducks > 0 and Shotgun.bullets == 0 then
+            if G.getDuckAliveCount() > 0 and Shotgun.bullets == 0 then
                 G.state = "gameover"
             end
 
@@ -151,7 +161,7 @@ function G.mousepressed(x, y, button, istouch, presses)
                             duck.alive = false
                             G.score = G.score + duck.points
                             G.hit = G.hit + 1
-                        end 
+                        end
                         end
                     end
                     Shotgun.bullets = Shotgun.bullets - 1
