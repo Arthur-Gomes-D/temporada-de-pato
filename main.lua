@@ -1,7 +1,8 @@
 -- TODO:
--- add fix the resize screen kills
--- add a pause menu
--- add a highScore system where the user can submit their 3 letters nickname
+-- FIX the resize screen kills
+-- FIX Ducks moving during the round screen
+-- ADD a pause menu
+-- ADD a highScore system where the user can submit their 3 letters nickname
 local G = require("game")
 function love.load()
     G.load()
